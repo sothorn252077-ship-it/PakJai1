@@ -167,3 +167,22 @@ function playSoftChime() {
     }
   };
 })();
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const app = initializeApp({ databaseURL: "https://YOUR-PROJECT.firebaseio.com" });
+const db = getDatabase(app);
+const clientId = crypto.randomUUID();
+const myRef = ref(db, `presence/pakjai/${clientId}`);
+
+onDisconnect(myRef).remove();
+const ping = () => set(myRef, { lastSeen: Date.now() });
+ping();
+setInterval(ping, 5000);
+
+onValue(ref(db, "presence/pakjai"), (snap) => {
+  const data = snap.val() || {};
+  const now = Date.now();
+  const onlineCount = Object.values(data).filter((u) => now - u.lastSeen < 15000).length;
+  document.querySelector("#online-count").textContent = onlineCount;
+});
