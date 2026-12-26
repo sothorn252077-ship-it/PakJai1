@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>มุมพักใจ — พักใจ (PakJai)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Noto+Serif+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .calm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+    .breath-stage { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; padding: 12px 0; }
+    .orb { width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, var(--sage-light), var(--sage)); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: transform 4s ease-in-out; box-shadow: 0 10px 26px rgba(91, 123, 106, 0.25); }
+    textarea { width: 100%; min-height: 130px; padding: 14px; border-radius: 16px; border: 1px solid var(--border); background: var(--card-muted); color: var(--text); font-family: inherit; font-size: 0.95rem; resize: vertical; transition: opacity 1s ease, transform 1s ease; }
+    textarea.gone { opacity: 0; transform: translateY(-18px); }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"><div class="blob blob-1"></div><div class="blob blob-2"></div></div>
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">🌿</span>
+        <span class="brand-text">พักใจ</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">หน้าแรก</a>
+        <a href="chat.html">ห้องสนทนา</a>
+        <a href="calm.html" class="active">มุมพักใจ</a>
+        <a href="faq.html">FAQ</a>
+        <a href="about.html">เกี่ยวกับ</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-outline" onclick="openHelpline()">สายด่วน 1323</button>
+        <button class="btn-icon" id="themeToggle" title="สลับโหมดกลางวัน/กลางคืน">🌙</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div style="margin-bottom: 24px;">
+      <span class="section-tag">Calm Space</span>
+      <h1 style="font-size: 1.85rem;">มุมพักใจก่อนเริ่มสนทนา</h1>
+      <p style="color: var(--text-soft);">ฝึกหายใจช้าๆ หรือเขียนเรื่องหนักใจลงไปแล้วปล่อยให้หายไปในหน้าจอนี้</p>
+    </div>
+    <div class="calm-grid">
+      <div class="card breath-stage">
+        <h2 style="font-size: 1.25rem;">ฝึกหายใจ 4-4-4</h2>
+        <div class="orb" id="orb"><span id="phaseLabel" style="font-weight:500;">พร้อม</span><span id="secLabel" style="font-size:0.8rem;">กดเริ่ม</span></div>
+        <button class="btn btn-primary" id="startBreathBtn">เริ่มฝึกหายใจ</button>
+      </div>
+      <div class="card">
+        <h2 style="font-size: 1.25rem; margin-bottom: 8px;">พื้นที่ปล่อยวาง (ไม่บันทึกข้อมูล)</h2>
+        <p style="color: var(--text-soft); font-size: 0.88rem; margin-bottom: 12px;">พิมพ์สิ่งที่ค้างคาใจลงไป แล้วกดปล่อยวาง ข้อความจะสลายหายไปทันที</p>
+        <textarea id="ventBox" placeholder="เขียนความรู้สึกที่อยากวางลงตรงนี้..."></textarea>
+        <div style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <a href="chat.html?role=vent" class="btn btn-outline" style="font-size:0.85rem;">ไปห้องคุยกับคนรับฟัง</a>
+          <button class="btn btn-terracotta" id="letGoBtn">ปล่อยวาง ✨</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="index.html">หน้าแรก</a>
+      <a href="chat.html">ห้องสนทนา</a>
+      <a href="calm.html">มุมพักใจ</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">เกี่ยวกับเรา</a>
+      <a href="javascript:void(0)" onclick="openHelpline()">สายด่วน 1323</a>
+    </div>
+    <p style="font-family: 'Noto Serif Thai', serif; color: var(--text); margin-bottom: 4px;">พักใจ (PakJai) — พื้นที่แบ่งปันน้ำใจ อยากระบายยังมีคนพร้อมจะรับฟัง</p>
+    <p>พื้นที่รับฟังเบื้องต้นแบบไม่เปิดเผยตัวตน ไม่สามารถทดแทนการให้คำปรึกษาจากจิตแพทย์หรือผู้เชี่ยวชาญได้</p>
+  </footer>
+
+  <div class="modal-backdrop" id="helplineModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeHelpline()">✕</button>
+      <span class="section-tag">Support & Care</span>
+      <h2 style="margin-bottom: 8px;">คุณไม่จำเป็นต้องแบกทุกอย่างไว้คนเดียว</h2>
+      <p style="color: var(--text-soft); margin-bottom: 18px; font-size: 0.94rem;">หากวันนี้ความรู้สึกหนักเกินกว่าจะรับมือไหว สามารถติดต่อสายด่วนสุขภาพจิตได้ฟรีตลอดเวลา</p>
+      <div style="background: var(--sage-light); padding: 18px; border-radius: 16px; margin-bottom: 12px;">
+        <h3 style="margin-bottom: 4px;">สายด่วนสุขภาพจิต 1323</h3>
+        <p style="font-size: 0.88rem; margin-bottom: 12px;">บริการให้คำปรึกษาฟรี ตลอด 24 ชั่วโมง</p>
+        <a href="tel:1323" class="btn btn-primary">📞 โทรออก 1323</a>
+      </div>
+      <div style="background: var(--card-muted); padding: 16px; border-radius: 16px;">
+        <h3 style="font-size: 1rem; margin-bottom: 4px;">สมาคมสะมาริตันส์แห่งประเทศไทย</h3>
+        <p style="font-size: 0.86rem; color: var(--text-soft); margin-bottom: 10px;">รับฟังด้วยความเข้าใจ (12:00 – 22:00 น.)</p>
+        <a href="tel:021136789" class="btn btn-outline">📞 โทร 02-113-6789</a>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    let running = false, timer = null, stepTimer = null;
+    const orb = document.getElementById("orb"), phaseEl = document.getElementById("phaseLabel"), secEl = document.getElementById("secLabel"), btn = document.getElementById("startBreathBtn");
+    const seq = [{t:"หายใจเข้า", s:4, sc:1.45}, {t:"กลั้นไว้", s:4, sc:1.45}, {t:"ผ่อนออก", s:4, sc:1.0}];
+    function runCycle(i=0) {
+      if (!running) return;
+      const cur = seq[i % seq.length];
+      phaseEl.textContent = cur.t;
+      orb.style.transform = `scale(${cur.sc})`;
+      let left = cur.s;
+      secEl.textContent = left + " วิ";
+      clearInterval(timer);
+      timer = setInterval(() => { left--; if (left > 0) secEl.textContent = left + " วิ"; }, 1000);
+      stepTimer = setTimeout(() => runCycle(i + 1), cur.s * 1000);
+    }
+    btn.addEventListener("click", () => {
+      if (!running) { running = true; btn.textContent = "หยุดพัก"; runCycle(0); }
+      else { running = false; clearTimeout(stepTimer); clearInterval(timer); btn.textContent = "เริ่มฝึกหายใจ"; orb.style.transform = "scale(1)"; phaseEl.textContent = "พร้อม"; secEl.textContent = "กดเริ่ม"; }
+    });
+    const ventBox = document.getElementById("ventBox");
+    document.getElementById("letGoBtn").addEventListener("click", () => {
+      if (!ventBox.value.trim()) return;
+      ventBox.classList.add("gone");
+      playSoftChime();
+      setTimeout(() => { ventBox.value = ""; ventBox.classList.remove("gone"); }, 1050);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>พักใจ (PakJai) — พื้นที่แบ่งปันน้ำใจ อยากระบายยังมีคนพร้อมจะรับฟัง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Noto+Serif+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .hero { text-align: center; max-width: 720px; margin: 12px auto 40px; }
+    .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--sage-light); color: var(--sage-dark); font-size: 0.84rem; margin-bottom: 14px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #3D9970; }
+    .hero h1 { font-size: clamp(1.9rem, 4vw, 2.7rem); margin-bottom: 14px; }
+    .hero p { color: var(--text-soft); font-size: 1.04rem; }
+    .role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 36px; }
+    .role-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 34px 28px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between; gap: 22px; transition: var(--transition); }
+    .role-card:hover { transform: translateY(-4px); }
+    .role-card.vent { border-top: 5px solid var(--terracotta); }
+    .role-card.listen { border-top: 5px solid var(--sage); }
+    .role-badge { display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 500; margin-bottom: 14px; }
+    .vent .role-badge { background: var(--terracotta-soft); color: var(--text); }
+    .listen .role-badge { background: var(--sage-light); color: var(--sage-dark); }
+    .role-card h2 { font-size: 1.65rem; margin-bottom: 10px; }
+    .role-card p { color: var(--text-soft); font-size: 0.96rem; }
+    .quote-banner { text-align: center; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; color: var(--text-soft); }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"><div class="blob blob-1"></div><div class="blob blob-2"></div></div>
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">🌿</span>
+        <span class="brand-text">พักใจ</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html" class="active">หน้าแรก</a>
+        <a href="chat.html">ห้องสนทนา</a>
+        <a href="calm.html">มุมพักใจ</a>
+        <a href="faq.html">FAQ</a>
+        <a href="about.html">เกี่ยวกับ</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-outline" onclick="openHelpline()">สายด่วน 1323</button>
+        <button class="btn-icon" id="themeToggle" title="สลับโหมดกลางวัน/กลางคืน">🌙</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="status-pill"><span class="dot"></span><span>มีผู้พร้อมรับฟังและพูดคุยอยู่ในพื้นที่วันนี้</span></div>
+      <h1>อยากระบายยังมีคนพร้อมจะรับฟัง<br>โดยไม่ต้องเปิดเผยตัวตน</h1>
+      <p>ไม่ว่าวันนี้คุณกำลังแบกความรู้สึกหนักๆ ไว้คนเดียว หรือแค่อยากส่งต่อน้ำใจด้วยการรับฟังคนอื่น เลือกบทบาทที่เหมาะกับคุณในตอนนี้ได้เลย</p>
+    </section>
+    <section class="role-grid">
+      <div class="role-card vent">
+        <div>
+          <span class="role-badge">🗣️ พื้นที่ระบายความรู้สึก</span>
+          <h2>อยากระบาย</h2>
+          <p>กำลังรู้สึกแย่ เหนื่อยล้า หรือมีเรื่องอัดอั้นในใจ อยากพูดคุยกับใครสักคนที่พร้อมจะรับฟังอย่างเข้าใจโดยไม่ต้องเปิดเผยชื่อหรือตัวตน</p>
+        </div>
+        <a href="chat.html?role=vent" class="btn btn-terracotta">แชทเลย</a>
+      </div>
+      <div class="role-card listen">
+        <div>
+          <span class="role-badge">🎧 พื้นที่แบ่งปันน้ำใจ</span>
+          <h2>อยากรับฟัง</h2>
+          <p>รู้สึกอยากช่วยเหลือผู้อื่น มีเวลาและพื้นที่ใจว่างพอที่จะช่วยรับฟังเรื่องราวของคนอื่น เพื่อให้เขารู้สึกผ่อนคลายและไม่โดดเดี่ยว</p>
+        </div>
+        <a href="chat.html?role=listen" class="btn btn-primary">แชทเลย</a>
+      </div>
+    </section>
+    <section class="quote-banner">
+      <p class="serif" style="font-size: 1.15rem; color: var(--text); margin-bottom: 8px;">"ไม่ว่าจะเป็นใคร อยู่ที่ไหน เราสามารถช่วยกันและกันได้ด้วยการรับฟัง"</p>
+      <p style="font-size: 0.88rem; margin-bottom: 14px;">ไม่เก็บประวัติแชท • ไม่ต้องสมัครสมาชิก • คุยแบบไม่ระบุตัวตน</p>
+      <a href="calm.html" class="btn btn-soft" style="font-size: 0.86rem;">🌿 แวะมุมพักใจ ฝึกหายใจหรือปล่อยวางก่อนคุย</a>
+    </section>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="index.html">หน้าแรก</a>
+      <a href="chat.html">ห้องสนทนา</a>
+      <a href="calm.html">มุมพักใจ</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">เกี่ยวกับเรา</a>
+      <a href="javascript:void(0)" onclick="openHelpline()">สายด่วน 1323</a>
+    </div>
+    <p style="font-family: 'Noto Serif Thai', serif; color: var(--text); margin-bottom: 4px;">พักใจ (PakJai) — พื้นที่แบ่งปันน้ำใจ อยากระบายยังมีคนพร้อมจะรับฟัง</p>
+    <p>พื้นที่รับฟังเบื้องต้นแบบไม่เปิดเผยตัวตน ไม่สามารถทดแทนการให้คำปรึกษาจากจิตแพทย์หรือผู้เชี่ยวชาญได้</p>
+  </footer>
+
+  <div class="modal-backdrop" id="helplineModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeHelpline()">✕</button>
+      <span class="section-tag">Support & Care</span>
+      <h2 style="margin-bottom: 8px;">คุณไม่จำเป็นต้องแบกทุกอย่างไว้คนเดียว</h2>
+      <p style="color: var(--text-soft); margin-bottom: 18px; font-size: 0.94rem;">หากวันนี้ความรู้สึกหนักเกินกว่าจะรับมือไหว สามารถติดต่อสายด่วนสุขภาพจิตได้ฟรีตลอดเวลา</p>
+      <div style="background: var(--sage-light); padding: 18px; border-radius: 16px; margin-bottom: 12px;">
+        <h3 style="margin-bottom: 4px;">สายด่วนสุขภาพจิต 1323</h3>
+        <p style="font-size: 0.88rem; margin-bottom: 12px;">บริการให้คำปรึกษาฟรี ตลอด 24 ชั่วโมง</p>
+        <a href="tel:1323" class="btn btn-primary">📞 โทรออก 1323</a>
+      </div>
+      <div style="background: var(--card-muted); padding: 16px; border-radius: 16px;">
+        <h3 style="font-size: 1rem; margin-bottom: 4px;">สมาคมสะมาริตันส์แห่งประเทศไทย</h3>
+        <p style="font-size: 0.86rem; color: var(--text-soft); margin-bottom: 10px;">รับฟังด้วยความเข้าใจ (12:00 – 22:00 น.)</p>
+        <a href="tel:021136789" class="btn btn-outline">📞 โทร 02-113-6789</a>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    (function() {
+      const statusText = document.querySelector('.status-pill span:last-child');
+      if (!statusText || !window.PakJaiBus) return;
+      function updateCount() {
+        const peers = Object.values(window.PakJaiBus.getPeers());
+        const searchingCount = peers.filter(p => p.status === 'searching').length;
+        statusText.textContent = `อยู่ในเว็บตอนนี้ ${peers.length} เซสชัน • กำลังรอจับคู่ ${searchingCount} คน`;
+      }
+      updateCount();
+      window.PakJaiBus.onEvent(updateCount);
+    })();
+  </script>
+</body>
+</html>

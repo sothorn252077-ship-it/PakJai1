@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>คำถามที่พบบ่อย (FAQ) — พักใจ (PakJai)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Noto+Serif+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .faq-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 26px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .faq-item h2 { font-size: 1.15rem; margin-bottom: 8px; color: var(--sage-dark); }
+    .faq-item p { color: var(--text-soft); font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"><div class="blob blob-1"></div><div class="blob blob-2"></div></div>
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">🌿</span>
+        <span class="brand-text">พักใจ</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">หน้าแรก</a>
+        <a href="chat.html">ห้องสนทนา</a>
+        <a href="calm.html">มุมพักใจ</a>
+        <a href="faq.html" class="active">FAQ</a>
+        <a href="about.html">เกี่ยวกับ</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-outline" onclick="openHelpline()">สายด่วน 1323</button>
+        <button class="btn-icon" id="themeToggle" title="สลับโหมดกลางวัน/กลางคืน">🌙</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div style="margin-bottom: 24px;">
+      <span class="section-tag">FAQ</span>
+      <h1 style="font-size: 1.85rem;">คำถามที่พบบ่อย</h1>
+      <p style="color: var(--text-soft);">ข้อมูลเบื้องต้นเกี่ยวกับการใช้งาน ความปลอดภัย และขอบเขตของพื้นที่พักใจ</p>
+    </div>
+    <div class="faq-item">
+      <h2>ต้องสมัครสมาชิกหรือกรอกข้อมูลส่วนตัวก่อนใช้งานไหม?</h2>
+      <p>ไม่ต้องครับ คุณสามารถเข้าหน้าแรก เลือกบทบาท "อยากระบาย" หรือ "อยากรับฟัง" และเริ่มใช้งานได้ทันทีโดยไม่ต้องเปิดเผยชื่อหรือบัญชีส่วนตัว</p>
+    </div>
+    <div class="faq-item">
+      <h2>ข้อความที่พิมพ์ในห้องสนทนาถูกบันทึกเก็บไว้หรือไม่?</h2>
+      <p>ต้นแบบหน้าเว็บนี้ทำงานในเบราว์เซอร์และไม่ได้ส่งข้อมูลบทสนทนาไปเก็บถาวร เมื่อกดจบการสนทนาหรือปิดหน้าเว็บ ข้อความในหน้าต่างแชทจะหายไป</p>
+    </div>
+    <div class="faq-item">
+      <h2>พื้นที่นี้ใช้แทนการพบจิตแพทย์หรือผู้เชี่ยวชาญได้ไหม?</h2>
+      <p>ไม่ได้ครับ พื้นที่นี้เป็นเพียงจุดรับฟังและแบ่งปันกำลังใจเบื้องต้น หากคุณกำลังเผชิญภาวะเครียดรุนแรงหรือทำร้ายตัวเอง แนะนำให้ติดต่อสายด่วนสุขภาพจิต 1323 หรือพบแพทย์ผู้เชี่ยวชาญ</p>
+    </div>
+    <div class="faq-item">
+      <h2>หากต้องการต่อยอดเป็นระบบแชทจริงในอนาคตควรใช้อะไร?</h2>
+      <p>สามารถต่อยอดไฟล์ในโปรเจกต์นี้เข้ากับ WebSocket (เช่น Socket.io หรือ Firebase) เพื่อจับคู่ผู้ใช้งานจริงแบบเรียลไทม์ พร้อมเพิ่มระบบรายงานข้อความและตัวกรองความปลอดภัย</p>
+    </div>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="index.html">หน้าแรก</a>
+      <a href="chat.html">ห้องสนทนา</a>
+      <a href="calm.html">มุมพักใจ</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">เกี่ยวกับเรา</a>
+      <a href="javascript:void(0)" onclick="openHelpline()">สายด่วน 1323</a>
+    </div>
+    <p style="font-family: 'Noto Serif Thai', serif; color: var(--text); margin-bottom: 4px;">พักใจ (PakJai) — พื้นที่แบ่งปันน้ำใจ อยากระบายยังมีคนพร้อมจะรับฟัง</p>
+    <p>พื้นที่รับฟังเบื้องต้นแบบไม่เปิดเผยตัวตน ไม่สามารถทดแทนการให้คำปรึกษาจากจิตแพทย์หรือผู้เชี่ยวชาญได้</p>
+  </footer>
+
+  <div class="modal-backdrop" id="helplineModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeHelpline()">✕</button>
+      <span class="section-tag">Support & Care</span>
+      <h2 style="margin-bottom: 8px;">คุณไม่จำเป็นต้องแบกทุกอย่างไว้คนเดียว</h2>
+      <p style="color: var(--text-soft); margin-bottom: 18px; font-size: 0.94rem;">หากวันนี้ความรู้สึกหนักเกินกว่าจะรับมือไหว สามารถติดต่อสายด่วนสุขภาพจิตได้ฟรีตลอดเวลา</p>
+      <div style="background: var(--sage-light); padding: 18px; border-radius: 16px; margin-bottom: 12px;">
+        <h3 style="margin-bottom: 4px;">สายด่วนสุขภาพจิต 1323</h3>
+        <p style="font-size: 0.88rem; margin-bottom: 12px;">บริการให้คำปรึกษาฟรี ตลอด 24 ชั่วโมง</p>
+        <a href="tel:1323" class="btn btn-primary">📞 โทรออก 1323</a>
+      </div>
+      <div style="background: var(--card-muted); padding: 16px; border-radius: 16px;">
+        <h3 style="font-size: 1rem; margin-bottom: 4px;">สมาคมสะมาริตันส์แห่งประเทศไทย</h3>
+        <p style="font-size: 0.86rem; color: var(--text-soft); margin-bottom: 10px;">รับฟังด้วยความเข้าใจ (12:00 – 22:00 น.)</p>
+        <a href="tel:021136789" class="btn btn-outline">📞 โทร 02-113-6789</a>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ห้องสนทนาออนไลน์ — พักใจ (PakJai)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Noto+Serif+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .online-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: var(--sage-light); color: var(--sage-dark); padding: 12px 18px; border-radius: 16px; margin-bottom: 18px; font-size: 0.9rem; }
+    .role-switch { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .topic-list { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 22px; }
+    .topic-chip { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-muted); color: var(--text); font-family: inherit; font-size: 0.9rem; cursor: pointer; transition: var(--transition); }
+    .topic-chip.selected { background: var(--sage); color: #fff; border-color: var(--sage); }
+    .waiting-list { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--border); font-size: 0.88rem; color: var(--text-soft); }
+    .matching-box { text-align: center; padding: 44px 20px; display: none; }
+    .matching-box.active { display: block; }
+    .pulse-ring { width: 74px; height: 74px; border-radius: 50%; background: var(--sage-light); color: var(--sage-dark); display: grid; place-items: center; font-size: 1.8rem; margin: 0 auto 16px; animation: pulse 1.8s infinite ease-in-out; }
+    @keyframes pulse { 0%, 100% { transform: scale(0.95); opacity: 0.75; } 50% { transform: scale(1.08); opacity: 1; } }
+    .chat-room { display: none; }
+    .chat-room.active { display: block; }
+    .chat-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .messages { min-height: 280px; max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 8px 2px 16px; }
+    .msg { max-width: 78%; padding: 12px 16px; border-radius: 18px; font-size: 0.95rem; line-height: 1.6; }
+    .msg.peer { align-self: flex-start; background: var(--card-muted); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .msg.me { align-self: flex-end; background: var(--sage); color: #fff; border-bottom-right-radius: 4px; }
+    .msg.sys { align-self: center; background: var(--bg-soft); color: var(--text-soft); font-size: 0.83rem; padding: 6px 14px; border-radius: 999px; }
+    .quick-prompts { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .quick-btn { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-soft); font-family: inherit; font-size: 0.82rem; cursor: pointer; }
+    .quick-btn:hover { color: var(--text); border-color: var(--sage); }
+    .chat-input-row { display: flex; gap: 10px; }
+    .chat-input-row input { flex: 1; padding: 12px 18px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-muted); color: var(--text); font-family: inherit; font-size: 0.95rem; }
+    .ended-box { display: none; text-align: center; padding: 28px 16px; }
+    .ended-box.active { display: block; }
+    .filter-alert { background: var(--terracotta-soft); border: 1px solid var(--terracotta); color: var(--text); padding: 10px 14px; border-radius: 14px; font-size: 0.86rem; margin-bottom: 10px; display: none; }
+    .filter-alert.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"><div class="blob blob-1"></div><div class="blob blob-2"></div></div>
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">🌿</span>
+        <span class="brand-text">พักใจ</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">หน้าแรก</a>
+        <a href="chat.html" class="active">ห้องสนทนา</a>
+        <a href="calm.html">มุมพักใจ</a>
+        <a href="faq.html">FAQ</a>
+        <a href="about.html">เกี่ยวกับ</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-outline" onclick="openHelpline()">สายด่วน 1323</button>
+        <button class="btn-icon" id="themeToggle" title="สลับโหมดกลางวัน/กลางคืน">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="online-bar">
+      <span id="onlineSummary">🟢 กำลังตรวจสอบผู้ใช้งานออนไลน์ในเว็บไซต์...</span>
+      <span style="font-size:0.82rem;">💡 ทดสอบจับคู่จริงได้โดยเปิดหน้า <code>chat.html</code> อีกแท็บ/หน้าต่าง</span>
+    </div>
+
+    <div id="setupPanel" class="card">
+      <span class="section-tag">Online Matchmaking</span>
+      <h1 style="font-size: 1.75rem; margin-bottom: 6px;">ค้นหาห้องสนทนาออนไลน์</h1>
+      <p style="color: var(--text-soft); font-size: 0.95rem;">ระบบจะจับคู่กับผู้ที่กำลังออนไลน์และค้นหาห้องอยู่ในเว็บไซต์ตอนนี้ (รองรับทั้งการจับคู่บทบาทตรงข้าม <em>อยากระบาย ↔ อยากรับฟัง</em> หรือหัวข้อเดียวกัน)</p>
+
+      <div class="role-switch" style="margin-top: 18px;">
+        <button class="btn btn-terracotta" id="pickVentBtn">🗣️ อยากระบาย</button>
+        <button class="btn btn-outline" id="pickListenBtn">🎧 อยากรับฟัง</button>
+      </div>
+
+      <label style="font-size: 0.92rem; font-weight: 500;">เลือกหัวข้อสนทนา:</label>
+      <div class="topic-list" id="topicList">
+        <button class="topic-chip selected" data-topic="เรื่องเรียน / การงาน">เรื่องเรียน / การงาน</button>
+        <button class="topic-chip" data-topic="ความรัก / ความสัมพันธ์">ความรัก / ความสัมพันธ์</button>
+        <button class="topic-chip" data-topic="ครอบครัว">ครอบครัว</button>
+        <button class="topic-chip" data-topic="เหนื่อยล้าทั่วไป">เหนื่อยล้าทั่วไป</button>
+        <button class="topic-chip" data-topic="แค่อยากมีคนอยู่เป็นเพื่อน">แค่อยากมีคนอยู่เป็นเพื่อน</button>
+      </div>
+
+      <button class="btn btn-primary" id="startMatchBtn">ค้นหาห้องออนไลน์</button>
+
+      <div class="waiting-list" id="waitingPreview">
+        ผู้ที่กำลังรอจับคู่ในเว็บตอนนี้: กำลังโหลด...
+      </div>
+    </div>
+
+    <div id="matchingPanel" class="card matching-box">
+      <div class="pulse-ring">🔍</div>
+      <h2 style="margin-bottom: 6px;">กำลังค้นหาคนที่อยู่ในเว็บตอนนี้...</h2>
+      <p style="color: var(--text-soft); font-size: 0.94rem; margin-bottom: 18px;">
+        บทบาท: <strong id="matchRoleLabel"></strong> • หัวข้อ: <strong id="matchingTopicLabel"></strong>
+      </p>
+      <button class="btn btn-outline" id="cancelMatchBtn">ยกเลิกการค้นหา</button>
+    </div>
+
+    <div id="chatRoomPanel" class="card chat-room">
+      <div class="chat-top">
+        <div>
+          <span id="roomBadge" class="section-tag" style="margin-bottom: 2px;"></span>
+          <h2 id="roomTitle" style="font-size: 1.25rem;"></h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-soft" id="safetyNoteBtn" style="padding: 8px 14px; font-size: 0.82rem;">🛡️ ข้อควรระวัง</button>
+          <button class="btn btn-outline" id="endChatBtn" style="padding: 8px 16px; font-size: 0.85rem;">จบการสนทนา</button>
+        </div>
+      </div>
+
+      <div class="messages" id="messagesBox"></div>
+      <div class="filter-alert" id="filterAlert"></div>
+      <div class="quick-prompts" id="quickPrompts"></div>
+
+      <form class="chat-input-row" id="chatForm">
+        <input type="text" id="msgInput" placeholder="พิมพ์ข้อความของคุณ..." autocomplete="off" required />
+        <button type="submit" class="btn btn-primary">ส่ง</button>
+      </form>
+    </div>
+
+    <div id="endedPanel" class="card ended-box">
+      <span style="font-size: 2rem;">🌱</span>
+      <h2 style="margin: 10px 0 6px;">การสนทนาจบลงแล้ว</h2>
+      <p style="color: var(--text-soft); max-width: 460px; margin: 0 auto 20px;" id="endedReason">ข้อความในห้องนี้ไม่ได้ถูกบันทึกลงฐานข้อมูล คุณสามารถค้นหาห้องใหม่หรือกลับหน้าแรกได้</p>
+      <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+        <button class="btn btn-primary" id="reMatchBtn">ค้นหาห้องใหม่อีกครั้ง</button>
+        <a href="index.html" class="btn btn-outline">กลับหน้าแรก</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-links">
+      <a href="index.html">หน้าแรก</a>
+      <a href="chat.html">ห้องสนทนา</a>
+      <a href="calm.html">มุมพักใจ</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">เกี่ยวกับเรา</a>
+      <a href="javascript:void(0)" onclick="openHelpline()">สายด่วน 1323</a>
+    </div>
+    <p style="font-family: 'Noto Serif Thai', serif; color: var(--text); margin-bottom: 4px;">พักใจ (PakJai) — พื้นที่แบ่งปันน้ำใจ อยากระบายยังมีคนพร้อมจะรับฟัง</p>
+    <p>พื้นที่รับฟังเบื้องต้นแบบไม่เปิดเผยตัวตน ไม่สามารถทดแทนการให้คำปรึกษาจากจิตแพทย์หรือผู้เชี่ยวชาญได้</p>
+  </footer>
+
+  <div class="modal-backdrop" id="helplineModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeHelpline()">✕</button>
+      <span class="section-tag">Support & Care</span>
+      <h2 style="margin-bottom: 8px;">คุณไม่จำเป็นต้องแบกทุกอย่างไว้คนเดียว</h2>
+      <p style="color: var(--text-soft); margin-bottom: 18px; font-size: 0.94rem;">หากวันนี้ความรู้สึกหนักเกินกว่าจะรับมือไหว สามารถติดต่อสายด่วนสุขภาพจิตได้ฟรีตลอดเวลา</p>
+      <div style="background: var(--sage-light); padding: 18px; border-radius: 16px; margin-bottom: 12px;">
+        <h3 style="margin-bottom: 4px;">สายด่วนสุขภาพจิต 1323</h3>
+        <p style="font-size: 0.88rem; margin-bottom: 12px;">บริการให้คำปรึกษาฟรี ตลอด 24 ชั่วโมง</p>
+        <a href="tel:1323" class="btn btn-primary">📞 โทรออก 1323</a>
+      </div>
+      <div style="background: var(--card-muted); padding: 16px; border-radius: 16px;">
+        <h3 style="font-size: 1rem; margin-bottom: 4px;">สมาคมสะมาริตันส์แห่งประเทศไทย</h3>
+        <p style="font-size: 0.86rem; color: var(--text-soft); margin-bottom: 10px;">รับฟังด้วยความเข้าใจ (12:00 – 22:00 น.)</p>
+        <a href="tel:021136789" class="btn btn-outline">📞 โทร 02-113-6789</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    const bus = window.PakJaiBus;
+    const params = new URLSearchParams(window.location.search);
+    let currentRole = params.get("role") === "listen" ? "listen" : "vent";
+    let currentTopic = "เรื่องเรียน / การงาน";
+    let activeRoomId = null;
+    let matchedPeerId = null;
+    let matchLoopTimer = null;
+
+    const pickVentBtn = document.getElementById("pickVentBtn");
+    const pickListenBtn = document.getElementById("pickListenBtn");
+    const setupPanel = document.getElementById("setupPanel");
+    const matchingPanel = document.getElementById("matchingPanel");
+    const chatRoomPanel = document.getElementById("chatRoomPanel");
+    const endedPanel = document.getElementById("endedPanel");
+    const messagesBox = document.getElementById("messagesBox");
+    const quickPromptsEl = document.getElementById("quickPrompts");
+    const onlineSummary = document.getElementById("onlineSummary");
+    const waitingPreview = document.getElementById("waitingPreview");
+
+    function syncRoleButtons() {
+      if (currentRole === "vent") {
+        pickVentBtn.className = "btn btn-terracotta";
+        pickListenBtn.className = "btn btn-outline";
+      } else {
+        pickListenBtn.className = "btn btn-primary";
+        pickVentBtn.className = "btn btn-outline";
+      }
+      bus.updateState({ role: currentRole, topic: currentTopic });
+    }
+    syncRoleButtons();
+
+    pickVentBtn.addEventListener("click", () => { currentRole = "vent"; syncRoleButtons(); });
+    pickListenBtn.addEventListener("click", () => { currentRole = "listen"; syncRoleButtons(); });
+
+    document.querySelectorAll(".topic-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".topic-chip").forEach(c => c.classList.remove("selected"));
+        chip.classList.add("selected");
+        currentTopic = chip.dataset.topic;
+        bus.updateState({ topic: currentTopic });
+      });
+    });
+
+    function refreshPresenceUI() {
+      const peers = Object.values(bus.getPeers());
+      const searching = peers.filter(p => p.status === "searching" && p.id !== bus.tabId);
+      onlineSummary.textContent = `🟢 ออนไลน์ในเว็บตอนนี้ ${peers.length} เซสชัน • รอจับคู่อื่น ${searching.length} คน`;
+
+      if (searching.length === 0) {
+        waitingPreview.textContent = "ผู้ที่กำลังรอจับคู่ในเว็บตอนนี้: ยังไม่มีผู้รอคนอื่น (กดค้นหาห้องเพื่อรอจับคู่ หรือเปิดอีกแท็บเพื่อทดลองจับคู่ได้เลย)";
+      } else {
+        const listText = searching.map(s => `[${s.role === "vent" ? "อยากระบาย" : "อยากรับฟัง"} • ${s.topic}]`).join(", ");
+        waitingPreview.textContent = "ผู้ที่กำลังรอจับคู่ในเว็บตอนนี้: " + listText;
+      }
+    }
+
+    function addMsg(text, sender) {
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+      messagesBox.appendChild(div);
+      messagesBox.scrollTop = messagesBox.scrollHeight;
+    }
+
+    function renderQuickPrompts() {
+      const prompts = currentRole === "vent"
+        ? ["ตอนนี้รู้สึกเหนื่อยมากเลย", "ไม่รู้จะเริ่มจัดการยังไงดี", "แค่อยากมีคนรับฟังเฉยๆ"]
+        : ["เล่าให้ฟังได้เลยนะ เราพร้อมฟัง", "ฟังดูหนักน่าดูเลย ขอส่งกำลังใจให้นะ", "ค่อยๆ เล่าในจังหวะที่คุณสบายใจได้เลย"];
+      quickPromptsEl.innerHTML = "";
+      prompts.forEach(p => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "quick-btn";
+        b.textContent = p;
+        b.addEventListener("click", () => sendChatMessage(p));
+        quickPromptsEl.appendChild(b);
+      });
+    }
+
+    function enterChatRoom(roomId, peerId, topicText) {
+      clearInterval(matchLoopTimer);
+      activeRoomId = roomId;
+      matchedPeerId = peerId;
+      bus.updateState({ status: "in_chat", roomId, matchedWith: peerId });
+
+      setupPanel.style.display = "none";
+      matchingPanel.classList.remove("active");
+      endedPanel.classList.remove("active");
+      chatRoomPanel.classList.add("active");
+      messagesBox.innerHTML = "";
+
+      document.getElementById("roomBadge").textContent =
+        currentRole === "vent" ? "จับคู่สำเร็จ • บทบาทของคุณ: อยากระบาย" : "จับคู่สำเร็จ • บทบาทของคุณ: อยากรับฟัง";
+      document.getElementById("roomTitle").textContent = `ห้องสนทนาออนไลน์ • ${topicText}`;
+      addMsg("เชื่อมต่อกับผู้ใช้งานในเว็บไซต์เรียบร้อยแล้ว (คุยแบบไม่เปิดเผยตัวตน)", "sys");
+      renderQuickPrompts();
+      playSoftChime();
+    }
+
+    function findBestCandidate() {
+      const peers = Object.values(bus.getPeers());
+      const candidates = peers.filter(p => p.id !== bus.tabId && p.status === "searching");
+      if (candidates.length === 0) return null;
+
+      const oppositeSameTopic = candidates.find(p => p.role !== currentRole && p.topic === currentTopic);
+      if (oppositeSameTopic) return oppositeSameTopic;
+
+      const oppositeAny = candidates.find(p => p.role !== currentRole);
+      if (oppositeAny) return oppositeAny;
+
+      const sameTopic = candidates.find(p => p.topic === currentTopic);
+      if (sameTopic) return sameTopic;
+
+      return candidates[0];
+    }
+
+    function tryMatchNow() {
+      if (activeRoomId) return;
+      const candidate = findBestCandidate();
+      if (!candidate) return;
+
+      const roomId = "room_" + [bus.tabId, candidate.id].sort().join("_");
+      const chosenTopic = candidate.topic || currentTopic;
+      bus.updateState({ status: "matched", roomId, matchedWith: candidate.id, topic: chosenTopic });
+      bus.sendEvent("match_accepted", {
+        roomId,
+        targetId: candidate.id,
+        accepterId: bus.tabId,
+        topic: chosenTopic
+      });
+      enterChatRoom(roomId, candidate.id, chosenTopic);
+    }
+
+    document.getElementById("startMatchBtn").addEventListener("click", () => {
+      activeRoomId = null;
+      matchedPeerId = null;
+      setupPanel.style.display = "none";
+      endedPanel.classList.remove("active");
+      document.getElementById("matchRoleLabel").textContent = currentRole === "vent" ? "อยากระบาย" : "อยากรับฟัง";
+      document.getElementById("matchingTopicLabel").textContent = currentTopic;
+      matchingPanel.classList.add("active");
+
+      bus.updateState({ status: "searching", role: currentRole, topic: currentTopic, roomId: null, matchedWith: null });
+      tryMatchNow();
+
+      clearInterval(matchLoopTimer);
+      matchLoopTimer = setInterval(tryMatchNow, 1200);
+    });
+
+    document.getElementById("cancelMatchBtn").addEventListener("click", () => {
+      clearInterval(matchLoopTimer);
+      bus.updateState({ status: "browsing", roomId: null, matchedWith: null });
+      matchingPanel.classList.remove("active");
+      setupPanel.style.display = "block";
+    });
+
+    const filterAlertEl = document.getElementById("filterAlert");
+    const blockedWords = [
+      "ควย", "เหี้ย", "สัส", "สัตว์", "เย็ด", "หี", "แตด", "ชิบหาย", "ไอ้บ้า", "ไอ้โง่", "โง่",
+      "fuck", "shit", "bitch", "asshole", "idiot", "stupid"
+    ];
+    let recentSentTexts = [];
+    let spamTimestamps = [];
+
+    function showFilterWarning(msgText) {
+      filterAlertEl.textContent = "🛡️ ระบบคัดกรอง: " + msgText;
+      filterAlertEl.classList.add("show");
+      clearTimeout(showFilterWarning._t);
+      showFilterWarning._t = setTimeout(() => {
+        filterAlertEl.classList.remove("show");
+      }, 3600);
+    }
+
+    function sanitizeAndCheckMessage(rawText) {
+      let cleaned = rawText.trim().replace(/\s+/g, " ");
+      if (!cleaned) return { ok: false, reason: "ข้อความว่างเปล่า" };
+
+      const now = Date.now();
+      spamTimestamps = spamTimestamps.filter(ts => now - ts < 5000);
+      if (spamTimestamps.length >= 4) {
+        return { ok: false, reason: "คุณส่งข้อความถี่เกินไป กรุณาเว้นจังหวะสักครู่เพื่อป้องกันสแปม" };
+      }
+
+      const lower = cleaned.toLowerCase();
+      const prevSameCount = recentSentTexts.filter(t => t === lower).length;
+      if (prevSameCount >= 2) {
+        return { ok: false, reason: "ตรวจพบข้อความซ้ำหลายครั้งติดต่อกัน ระบบจึงระงับการส่งข้อความสแปม" };
+      }
+
+      if (/(.)\1{7,}/u.test(cleaned)) {
+        return { ok: false, reason: "ตรวจพบการพิมพ์ตัวอักษรซ้ำยาวเกินไป กรุณาพิมพ์ข้อความปกติ" };
+      }
+
+      let foundProfanity = false;
+      for (const word of blockedWords) {
+        const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = new RegExp(escaped, "giu");
+        if (re.test(cleaned)) {
+          foundProfanity = true;
+          cleaned = cleaned.replace(re, (m) => "*".repeat(Math.max(2, m.length)));
+        }
+      }
+
+      spamTimestamps.push(now);
+      recentSentTexts.push(lower);
+      if (recentSentTexts.length > 8) recentSentTexts.shift();
+
+      return {
+        ok: true,
+        text: cleaned,
+        warned: foundProfanity ? "ตรวจพบคำไม่สุภาพ ระบบได้ปิดบังคำบางส่วนเพื่อรักษาบรรยากาศที่ปลอดภัย" : null
+      };
+    }
+
+    function sendChatMessage(text) {
+      if (!activeRoomId) return;
+      const check = sanitizeAndCheckMessage(text);
+      if (!check.ok) {
+        showFilterWarning(check.reason);
+        return;
+      }
+      if (check.warned) {
+        showFilterWarning(check.warned);
+      }
+      addMsg(check.text, "me");
+      bus.sendEvent("chat_message", {
+        roomId: activeRoomId,
+        text: check.text
+      });
+    }
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("msgInput");
+      sendChatMessage(input.value);
+      input.value = "";
+    });
+
+    function finishRoom(reasonText) {
+      if (activeRoomId) {
+        bus.sendEvent("peer_left", { roomId: activeRoomId, leftId: bus.tabId });
+      }
+      activeRoomId = null;
+      matchedPeerId = null;
+      bus.updateState({ status: "browsing", roomId: null, matchedWith: null });
+      chatRoomPanel.classList.remove("active");
+      document.getElementById("endedReason").textContent = reasonText;
+      endedPanel.classList.add("active");
+    }
+
+    document.getElementById("endChatBtn").addEventListener("click", () => {
+      finishRoom("คุณจบการสนทนาแล้ว ข้อความถูกล้างออกจากหน้าจอเรียบร้อย");
+    });
+
+    document.getElementById("reMatchBtn").addEventListener("click", () => {
+      endedPanel.classList.remove("active");
+      setupPanel.style.display = "block";
+      refreshPresenceUI();
+    });
+
+    document.getElementById("safetyNoteBtn").addEventListener("click", () => {
+      alert("ข้อควรระวังในการสนทนาออนไลน์:\n• หลีกเลี่ยงการให้ข้อมูลส่วนตัว เช่น เบอร์โทร ที่อยู่ บัญชีโซเชียล หรือเลขบัตรประชาชน\n• หากรู้สึกไม่สบายใจ สามารถกด 'จบการสนทนา' ได้ทันที หรือโทร 1323 หากต้องการความช่วยเหลือเร่งด่วน");
+    });
+
+    bus.onEvent((msg) => {
+      refreshPresenceUI();
+      if (!msg) return;
+
+      if (msg.type === "match_accepted" && msg.payload && msg.payload.targetId === bus.tabId && !activeRoomId) {
+        enterChatRoom(msg.payload.roomId, msg.payload.accepterId, msg.payload.topic || currentTopic);
+      } else if (msg.type === "chat_message" && msg.payload && msg.payload.roomId === activeRoomId) {
+        playSoftChime();
+        addMsg(msg.payload.text, "peer");
+      } else if (msg.type === "peer_left" && msg.payload && msg.payload.roomId === activeRoomId) {
+        activeRoomId = null;
+        bus.updateState({ status: "browsing", roomId: null, matchedWith: null });
+        chatRoomPanel.classList.remove("active");
+        document.getElementById("endedReason").textContent = "คู่สนทนาออกจากห้องไปแล้ว ข้อความในห้องนี้ไม่ได้ถูกบันทึกไว้";
+        endedPanel.classList.add("active");
+      }
+    });
+
+    refreshPresenceUI();
+  </script>
+</body>
+</html>
